@@ -2,6 +2,9 @@
 from flask import Flask, render_template, request, send_file, jsonify
 from flask_cors import CORS
 import requests
+from docx import Document
+from docx.shared import Pt
+from docx.oxml.ns import qn
 import io
 import re
 import os
@@ -106,12 +109,6 @@ def get_playlist_info(playlist_id):
             raise Exception(f"Error HTTP {e.response.status_code}: {str(e)}")
     except Exception as e:
         raise Exception(f"Error al obtener información de YouTube: {str(e)}")
-
-
-from docx import Document
-from docx.shared import Pt
-from docx.oxml.ns import qn
-import io
 
 def create_word(playlist_data):
     """Genera un archivo Word editable con formato simple y fuente Aptos"""
