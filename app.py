@@ -4,6 +4,7 @@ from flask_cors import CORS
 import requests
 import io
 import re
+import os
 
 app = Flask(__name__)
 CORS(app, expose_headers=["Content-Disposition"])
@@ -11,7 +12,7 @@ CORS(app, expose_headers=["Content-Disposition"])
 # ========================================
 #  API KEY DE YOUTUBE
 # ========================================
-YOUTUBE_API_KEY = "AIzaSyCfY31pyY5GuqBZe6WAm2DfmtTomXxl9L4"
+YOUTUBE_API_KEY = os.environ.get("YOUTUBE_API_KEY", "")
 # ========================================
 
 
