@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Playlist to Word</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 16px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: none;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            display: none;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .status.warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeeba;
+        }
+
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .help-text {
+            font-size: 12px;
+            color: #888;
+            margin-top: 8px;
+        }
+
+        .example {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .example-title {
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+
+        .example-url {
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: #555;
+            background: white;
+            padding: 8px;
+            border-radius: 5px;
+            word-break: break-all;
+        }
+
+        .instructions {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .instructions.show {
+            display: block;
+        }
+
+        .instructions-title {
+            font-weight: 600;
+            color: #856404;
+            margin-bottom: 8px;
+        }
+
+        .instructions-text {
+            font-size: 13px;
+            color: #856404;
+            line-height: 1.5;
+        }
+
+        .instructions-link {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .instructions-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>
+            <span>🎵</span>
+            YouTube Playlist to Word
+        </h1>
+        <p class="subtitle">Extrae automáticamente las canciones de tu playlist de YouTube</p>
+
+        <div class="instructions" id="apiWarning">
+            <div class="instructions-title">⚠️ Configuración requerida</div>
+            <div class="instructions-text">
+                Necesitas configurar tu YouTube API Key en <code>app.py</code>.<br>
+                Sigue las instrucciones detalladas al final del archivo <code>app.py</code>.<br>
+                <a href="https://console.cloud.google.com/apis/credentials" target="_blank" class="instructions-link">
+                    → Obtener API Key aquí
+                </a>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label for="playlistUrl">URL de la Playlist de YouTube:</label>
+            <input 
+                type="text" 
+                id="playlistUrl" 
+                placeholder="https://www.youtube.com/playlist?list=..."
+            >
+            <p class="help-text">Pega aquí el enlace de tu playlist pública de YouTube</p>
+            
+            <div class="example">
+                <div class="example-title">📋 Ejemplo de URL válida:</div>
+                <div class="example-url">
+                    https://www.youtube.com/playlist?list=PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf
+                </div>
+            </div>
+        </div>
+
+        <button class="btn" id="generateBtn" onclick="generateWord()">
+            <span id="btnText">📄 Generar Word</span>
+            <div class="loader" id="loader"></div>
+        </button>
+        
+        <div class="status" id="status"></div>
+    </div>
+
+    <script>
+        // Verificar si la API está configurada al cargar
+        window.addEventListener('load', checkApiConfiguration);
+
+        async function checkApiConfiguration() {
+            try {
+                const response = await fetch('http://localhost:3000/check-api');
+                if (!response.ok) {
+                    const data = await response.json();
+                    document.getElementById('apiWarning').classList.add('show');
+                }
+            } catch (error) {
+                console.log('No se pudo verificar la configuración de la API');
+            }
+        }
+
+        function showStatus(message, type) {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = 'status ' + type;
+            status.style.display = 'block';
+            
+            if (type === 'success') {
+                setTimeout(() => {
+                    status.style.display = 'none';
+                }, 3000);
+            }
+        }
+
+        function setLoading(isLoading) {
+            const btn = document.getElementById('generateBtn');
+            const btnText = document.getElementById('btnText');
+            const loader = document.getElementById('loader');
+            
+            btn.disabled = isLoading;
+            loader.style.display = isLoading ? 'block' : 'none';
+            btnText.textContent = isLoading ? 'Procesando...' : '📄 Generar Word';
+        }
+
+        async function generateWord() {
+            const url = document.getElementById('playlistUrl').value.trim();
+
+            if (!url) {
+                showStatus('Por favor ingresa una URL de YouTube', 'error');
+                return;
+            }
+
+            if (!url.includes('youtube.com') && !url.includes('youtu.be')) {
+                showStatus('Por favor ingresa una URL válida de YouTube', 'error');
+                return;
+            }
+
+            if (!url.includes('list=')) {
+                showStatus('La URL debe ser de una playlist (debe contener "list=")', 'error');
+                return;
+            }
+
+            setLoading(true);
+            showStatus('Extrayendo información de YouTube... Esto puede tomar unos segundos.', 'info');
+
+            try {
+                const response = await fetch('http://localhost:3000/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ url: url })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Error al generar el Word');
+                }
+
+                // Descargar el Word
+                const blob = await response.blob();
+                const downloadUrl = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = downloadUrl;
+                
+                // Obtener nombre del archivo del header o usar uno por defecto
+                const contentDisposition = response.headers.get('content-disposition');
+                console.log('Content-Disposition:', contentDisposition);
+                let filename = 'playlist.docx';
+                if (contentDisposition) {
+                    const filenameMatch = contentDisposition.match(/filename="?(.+)"?/);
+                    if (filenameMatch) {
+                        filename = filenameMatch[1];
+                    }
+                }
+                
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(downloadUrl);
+                document.body.removeChild(a);
+
+                showStatus('¡Word generado y descargado exitosamente! 🎉', 'success');
+
+            } catch (error) {
+                console.error('Error:', error);
+                let errorMessage = error.message;
+                
+                // Mensajes de error más claros
+                if (errorMessage.includes('Failed to fetch')) {
+                    errorMessage = 'No se puede conectar al servidor. Asegúrate de que la aplicación Python esté ejecutándose (python app.py)';
+                } else if (errorMessage.includes('API Key')) {
+                    errorMessage = 'API Key no configurada o inválida. Por favor configura tu YouTube API Key en app.py (lee las instrucciones al final del archivo)';
+                    document.getElementById('apiWarning').classList.add('show');
+                }
+                
+                showStatus(`Error: ${errorMessage}`, 'error');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        // Permitir generar con Enter
+        document.getElementById('playlistUrl').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                generateWord();
+            }
+        });
+    </script>
+</body>
+</html>
